@@ -1,6 +1,7 @@
 import type { AuditedEntityDto, EntityDto, PagedAndSortedResultRequestDto } from '@abp/ng.core';
-import type { TaskStatus } from './task-status.enum';
-export * from './task-status.enum';
+import { TaskStatus } from './task-status.enum';
+import { Tasks } from '..';
+import { TaskCommentService } from './task-comment.service';
 
 export interface TaskDto extends AuditedEntityDto<string> {
   title?: string;
@@ -21,14 +22,20 @@ export interface UserLookupDto extends EntityDto<string> {
   userName?: string;
 }
 
+export interface CreateUpdateTaskCommentDto {
+  taskId?: string;
+  title?: string | null;
+  content: string;
+}
+
 export interface CreateUpdateTaskDto {
   projectId?: string;
   title?: string;
   description?: string | null;
   status?: TaskStatus;
-  dueDate?: string | null;
+  dueDate: string;
   weight?: number;
-  assignedUserIds?: string[];
+  assignedUserIds: string[];
 }
 
 export interface GetTasksInput extends PagedAndSortedResultRequestDto {
@@ -38,3 +45,12 @@ export interface GetTasksInput extends PagedAndSortedResultRequestDto {
   assignedUserId?: string | null;
   isApproved?: boolean | null;
 }
+
+export interface TaskCommentDto extends EntityDto<string> {
+  taskId?: string;
+  title?: string | null;
+  content?: string;
+  creationName?: string;
+  creationTime?: string;
+}
+

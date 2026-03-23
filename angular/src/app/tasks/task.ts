@@ -25,9 +25,11 @@ import { NzCheckboxModule } from 'ng-zorro-antd/checkbox';
 import { NzSliderModule } from 'ng-zorro-antd/slider';
 // ABP proxy services API & DTO
 import { TaskService } from '../proxy/tasks/task.service';
-import { TaskDto, TaskStatus, UserLookupDto } from '../proxy/tasks/models';
+import { TaskDto, UserLookupDto, TaskCommentDto, CreateUpdateTaskCommentDto } from '../proxy/tasks/models';
+import { TaskStatus } from '../proxy/tasks/task-status.enum';
 import { ProjectService } from '../proxy/projects/project.service';
 import { Router, ActivatedRoute } from '@angular/router';
+import { TaskCommentService } from '../proxy/tasks';
 
 // Component decorator với cấu hình
 @Component({
@@ -49,6 +51,7 @@ import { Router, ActivatedRoute } from '@angular/router';
 export class TaskComponent implements OnInit {
   public readonly list = inject(ListService); // ListService để quản lý danh sách
   private taskService = inject(TaskService); // Task API
+  private taskCommentService = inject(TaskCommentService); // Task Comment API
   private projectService = inject(ProjectService); // Project API
   private fb = inject(FormBuilder); // FormBuilder để tạo Reactive Form
   private message = inject(NzMessageService); // Toast notification
@@ -67,11 +70,13 @@ export class TaskComponent implements OnInit {
   overdueTasks: TaskDto[] = []; // Tasks quá hạn
   pendingTasks: TaskDto[] = []; // Tasks chờ duyệt
   users: UserLookupDto[] = [];
+  comments: TaskCommentDto[] = [];
   taskStatus = TaskStatus;
   currentUser: CurrentUserDto;
   projectId: string;
   projectName: string = '';
   projectProgress: number = 0;
+  commentContent: string = '';
 
   // UI state
   loading = false;
@@ -421,6 +426,20 @@ export class TaskComponent implements OnInit {
   getStatusKey(status: TaskStatus | undefined | null): string {
     if (status === null || status === undefined) return 'Unassigned';
     return `Enum:TaskStatus:${(TaskStatus as any)[status as number]}`;
+  }
+
+  loadComments(taskId: string): void {
+    this.taskCommentService.getList(taskId).subscribe(res => this.comments = res.items);
+  }
+
+  sendComment(): void {
+    if (this.commentContent.trim() === '') { return; }
+
+    this.taskCommentService.create({taskId: this.selectedTaskId, content: this.commentContent, title: null})
+      .subscribe(() => {
+        this.loadComments(this.selectedTaskId),
+        this.commentContent = '';
+      });
   }
 
   // Helper lấy text đã localization theo key, sử dụng trong component để hiển thị text đa ngôn ngữ

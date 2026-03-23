@@ -257,6 +257,54 @@
       </nz-form-item>
 
     </form>
+
+    <nz-divider *ngIf="isEditMode" class="comment-divider"></nz-divider>
+
+    <div *ngIf="isEditMode" class="comment-section">
+
+      <!-- Header -->
+      <div class="comment-header">
+        <i nz-icon nzType="message" class="me-2"></i>
+        <span class="comment-title">{{ 'TaskManagement::Comments' | abpLocalization }}</span>
+        <span class="comment-count">{{ comments.length }}</span>
+      </div>
+
+      <!-- List comments -->
+      <div class="comment-list">
+        <nz-empty *ngIf="comments.length === 0"
+                  nzNotFoundImage="simple"
+                  nzNotFoundContent="Chưa có comment nào">
+        </nz-empty>
+
+        <div *ngFor="let c of comments" class="comment-item">
+          <div class="comment-item-header">
+            <nz-avatar [nzText]="(c.creatorName || '?')[0].toUpperCase()"
+                       nzSize="small" class="comment-avatar">
+            </nz-avatar>
+            <span class="comment-author">{{ c.creatorName }}</span>
+            <span class="comment-time">{{ c.creationTime | date:'dd/MM HH:mm' }}</span>
+          </div>
+          <div class="comment-content">{{ c.content }}</div>
+        </div>
+      </div>
+
+      <!-- Input gửi comment -->
+      <div class="comment-input-wrap">
+        <input nz-input
+               [(ngModel)]="newCommentContent"
+               [ngModelOptions]="{standalone: true}"
+               placeholder="{{ 'TaskManagement::CommentPlaceholder' | abpLocalization }}"
+               class="comment-input"
+               (keydown.enter)="sendComment()" />
+        <button nz-button nzType="primary"
+                (click)="sendComment()"
+                [disabled]="!newCommentContent.trim()"
+                class="comment-send-btn">
+          <i nz-icon nzType="send"></i>
+        </button>
+      </div>
+
+    </div>
   </ng-container>
 
   <ng-template #drawerFooter>
